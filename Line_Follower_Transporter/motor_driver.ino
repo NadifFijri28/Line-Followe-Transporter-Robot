@@ -3,77 +3,106 @@
 #define MOTOR_DRIVER_INO
 
 #include <Arduino.h>
+#include "config.ino"
 
-class MotorDriver {
-public:
-  void init();
-  void moveForward(int speed);
-  void moveBackward(int speed);
-  void turnLeft(int speed);
-  void turnRight(int speed);
-  void stop();
-  void smoothTurn(int leftSpeed, int rightSpeed);
-};
+// Forward declarations
+void berhenti();
 
-MotorDriver motorDriver;
-
-void MotorDriver::init() {
-  stop();
-  Serial.println("✅ Motor Driver Initialized");
+void initMotor() {
+  pinMode(ENA, OUTPUT);
+  pinMode(ENB, OUTPUT);
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+  
+  // Initialize motors to stop
+  berhenti();
 }
 
-void MotorDriver::moveForward(int speed) {
-  digitalWrite(leftMotorIN1, HIGH);
-  digitalWrite(leftMotorIN2, LOW);
-  digitalWrite(rightMotorIN1, HIGH);
-  digitalWrite(rightMotorIN2, LOW);
-  analogWrite(leftMotorPWM, speed);
-  analogWrite(rightMotorPWM, speed);
+void kendalikanMotor(int leftSpeed, int rightSpeed) {
+  // Control left motor
+  analogWrite(ENA, abs(leftSpeed));
+  if (leftSpeed > 0) {
+    digitalWrite(IN1, HIGH);
+    digitalWrite(IN2, LOW);
+  } else {
+    digitalWrite(IN1, LOW);
+    digitalWrite(IN2, HIGH);
+  }
+  
+  // Control right motor
+  analogWrite(ENB, abs(rightSpeed));
+  if (rightSpeed > 0) {
+    digitalWrite(IN3, HIGH);
+    digitalWrite(IN4, LOW);
+  } else {
+    digitalWrite(IN3, LOW);
+    digitalWrite(IN4, HIGH);
+  }
 }
 
-void MotorDriver::moveBackward(int speed) {
-  digitalWrite(leftMotorIN1, LOW);
-  digitalWrite(leftMotorIN2, HIGH);
-  digitalWrite(rightMotorIN1, LOW);
-  digitalWrite(rightMotorIN2, HIGH);
-  analogWrite(leftMotorPWM, speed);
-  analogWrite(rightMotorPWM, speed);
+void maju(int spd) {
+  analogWrite(ENA, spd);
+  analogWrite(ENB, spd);
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
 }
 
-void MotorDriver::turnLeft(int speed) {
-  digitalWrite(leftMotorIN1, LOW);
-  digitalWrite(leftMotorIN2, HIGH);
-  digitalWrite(rightMotorIN1, HIGH);
-  digitalWrite(rightMotorIN2, LOW);
-  analogWrite(leftMotorPWM, speed);
-  analogWrite(rightMotorPWM, speed);
+void mundur(int spd) {
+  analogWrite(ENA, spd);
+  analogWrite(ENB, spd);
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
 }
 
-void MotorDriver::turnRight(int speed) {
-  digitalWrite(leftMotorIN1, HIGH);
-  digitalWrite(leftMotorIN2, LOW);
-  digitalWrite(rightMotorIN1, LOW);
-  digitalWrite(rightMotorIN2, HIGH);
-  analogWrite(leftMotorPWM, speed);
-  analogWrite(rightMotorPWM, speed);
+void belokKiri(int spd) {
+  analogWrite(ENA, spd * 0.6); // Reduced inner wheel speed
+  analogWrite(ENB, spd);
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
 }
 
-void MotorDriver::stop() {
-  analogWrite(leftMotorPWM, 0);
-  analogWrite(rightMotorPWM, 0);
-  digitalWrite(leftMotorIN1, LOW);
-  digitalWrite(leftMotorIN2, LOW);
-  digitalWrite(rightMotorIN1, LOW);
-  digitalWrite(rightMotorIN2, LOW);
+void belokKanan(int spd) {
+  analogWrite(ENA, spd);
+  analogWrite(ENB, spd * 0.6); // Reduced inner wheel speed
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
 }
 
-void MotorDriver::smoothTurn(int leftSpeed, int rightSpeed) {
-  digitalWrite(leftMotorIN1, HIGH);
-  digitalWrite(leftMotorIN2, LOW);
-  digitalWrite(rightMotorIN1, HIGH);
-  digitalWrite(rightMotorIN2, LOW);
-  analogWrite(leftMotorPWM, leftSpeed);
-  analogWrite(rightMotorPWM, rightSpeed);
+void putarKiri(int spd) {
+  analogWrite(ENA, spd);
+  analogWrite(ENB, spd);
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+}
+
+void putarKanan(int spd) {
+  analogWrite(ENA, spd);
+  analogWrite(ENB, spd);
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+}
+
+void berhenti() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+  analogWrite(ENA, 0);
+  analogWrite(ENB, 0);
 }
 
 #endif

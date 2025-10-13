@@ -2,61 +2,53 @@
 #ifndef CONFIG_INO
 #define CONFIG_INO
 
-#include <ESP32Servo.h>  // Gunakan ESP32Servo untuk ESP32
+#include <ESP32Servo.h>
 
-// Motor Driver Pins
-const int leftMotorPWM = 12;
-const int leftMotorIN1 = 13;
-const int leftMotorIN2 = 14;
-const int rightMotorPWM = 25;
-const int rightMotorIN1 = 26;
-const int rightMotorIN2 = 27;
+// === PIN SENSOR GARIS (5 sensor IR digital) ===
+#define S1 32
+#define S2 33
+#define S3 34
+#define S4 35
+#define S5 36
 
-// 5-channel IR Sensor Pins
-const int irSensorPins[] = {32, 33, 34, 35, 36};
+// === PIN MOTOR DRIVER ===
+#define ENA 25
+#define IN1 26
+#define IN2 27
+#define IN3 14
+#define IN4 12
+#define ENB 13
 
-// Ultrasonic Sensor Pins
-const int ultrasonicTrigPin = 5;
-const int ultrasonicEchoPin = 18;
+// === PIN SERVO GRIPPER ===
+#define SERVO_JEPIT_KIRI 2
+#define SERVO_JEPIT_KANAN 4
+#define SERVO_ANGKAT_KIRI 5
+#define SERVO_ANGKAT_KANAN 18
 
-// Servo Pins
-const int gripperServoPin = 19;
-const int lifterServoPin = 21;
+// === PIN ULTRASONIC ===
+#define TRIG 19
+#define ECHO 21
 
-// Constants
-const int motorSpeed = 200;
-const int objectDistanceThreshold = 15;
-const int lineLostThreshold = 3000;
+// === KONSTANTA PID ===
+#define KP 0.8    // Proportional gain
+#define KD 0.3    // Derivative gain
+#define KI 0.01   // Integral gain
 
-// Servo angle constants
-const int GRIPPER_OPEN = 0;
-const int GRIPPER_CLOSED = 90;
-const int LIFTER_DOWN = 0;
-const int LIFTER_UP = 90;
+// === KECEPATAN MOTOR ===
+#define BASE_SPEED 180
+#define MAX_SPEED 255
+#define MIN_SPEED 100
 
-float KP = 0.8;
-float KD = 0.3;
-int lastError = 0;
+// === VARIABEL GLOBAL ===
+extern int sensor[5];
+extern long jarak;
+extern bool membawaObjek;
+extern int titikSekarang;
 
-void initConfig() {
-  // Initialize Motor Pins
-  pinMode(leftMotorPWM, OUTPUT);
-  pinMode(leftMotorIN1, OUTPUT);
-  pinMode(leftMotorIN2, OUTPUT);
-  pinMode(rightMotorPWM, OUTPUT);
-  pinMode(rightMotorIN1, OUTPUT);
-  pinMode(rightMotorIN2, OUTPUT);
-  
-  // Initialize IR Sensors
-  for (int i = 0; i < 5; i++) {
-    pinMode(irSensorPins[i], INPUT);
-  }
-  
-  // Initialize Ultrasonic
-  pinMode(ultrasonicTrigPin, OUTPUT);
-  pinMode(ultrasonicEchoPin, INPUT);
-  
-  Serial.println("✅ Configuration Initialized");
-}
+// === SERVO OBJECTS ===
+extern Servo servoJepitKiri;
+extern Servo servoJepitKanan;
+extern Servo servoAngkatKiri;
+extern Servo servoAngkatKanan;
 
 #endif

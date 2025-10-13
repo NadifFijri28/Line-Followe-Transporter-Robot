@@ -3,108 +3,47 @@
 #define TRANSPORTER_INO
 
 #include <Arduino.h>
+#include "config.ino"
 
-enum State { FOLLOWING, APPROACHING, GRIPPING, LIFTING, TRANSPORTING, DROPPING };
-State currentState = FOLLOWING;
-unsigned long stateStartTime = 0;
-int transportDistance = 0;
+// Forward declarations
+void berhenti();
+void gripperAmbil();
+void gripperLepas();
 
-// DEKLARASI FUNGSI DITAMBAHKAN
-void initTransporter();
-void updateTransporter();
-long measureDistance();
-
-void initTransporter() {
-  currentState = FOLLOWING;
-  stateStartTime = millis();
-  transportDistance = 0;
-  Serial.println("✅ Transporter System Initialized");
-}
-
-long measureDistance() {
-  digitalWrite(ultrasonicTrigPin, LOW);
+long bacaJarak() {
+  digitalWrite(TRIG, LOW);
   delayMicroseconds(2);
-  digitalWrite(ultrasonicTrigPin, HIGH);
+  digitalWrite(TRIG, HIGH);
   delayMicroseconds(10);
-  digitalWrite(ultrasonicTrigPin, LOW);
+  digitalWrite(TRIG, LOW);
   
-  long duration = pulseIn(ultrasonicEchoPin, HIGH, 30000);
-  
-  if (duration == 0) {
-    return -1; // Error
+  long durasi = pulseIn(ECHO, HIGH, 20000); // Reduced timeout to 20ms for faster response
+  if (durasi == 0) {
+    return 200;
   }
-  
-  return duration * 0.034 / 2;
+  return durasi * 0.034 / 2;
 }
 
-void updateTransporter() {
-  long distance = measureDistance();
-  
-  switch (currentState) {
-    case FOLLOWING:
-      followLine();
-      
-      if (distance > 0 && distance <= objectDistanceThreshold && !isObjectGripped()) {
-        currentState = APPROACHING;
-        stateStartTime = millis();
-        Serial.println("🎯 Object detected - Approaching");
-      }
-      break;
-      
-    case APPROACHING:
-      motorDriver.moveForward(100);
-      
-      if (distance <= 5) {
-        currentState = GRIPPING;
-        stateStartTime = millis();
-        motorDriver.stop();
-        Serial.println("🤖 Gripping object");
-      }
-      
-      if (millis() - stateStartTime > 5000) { // Timeout 5 detik
-        currentState = FOLLOWING;
-        Serial.println("⏰ Approach timeout");
-      }
-      break;
-      
-    case GRIPPING:
-      closeGripper();
-      delay(1000);
-      currentState = LIFTING;
-      Serial.println("⬆️ Lifting object");
-      break;
-      
-    case LIFTING:
-      liftGripper();
-      delay(1000);
-      currentState = TRANSPORTING;
-      transportDistance = 0;
-      Serial.println("🚚 Transporting object");
-      break;
-      
-    case TRANSPORTING:
-      followLine();
-      transportDistance++;
-      
-      // Transport selama 10 detik atau sampai garis hilang
-      if (transportDistance > 100 || isLineLost()) {
-        currentState = DROPPING;
-        motorDriver.stop();
-        Serial.println("📦 Dropping object");
-      }
-      break;
-      
-    case DROPPING:
-      lowerGripper();
-      delay(1000);
-      openGripper();
-      delay(1000);
-      liftGripper(); // Kembali ke posisi transport
-      
-      currentState = FOLLOWING;
-      Serial.println("✅ Object delivered - Resuming line following");
-      break;
-  }
+void ambilObjek() {
+  berhenti();
+  delay(200); // Reduced delay
+  gripperAmbil();
+  membawaObjek = true;
+  delay(300); // Reduced delay
+}
+
+void lepasObjek() {
+  berhenti();
+  delay(200); // Reduced delay
+  gripperLepas();
+  membawaObjek = false;
+  delay(300); // Reduced delay
+}
+
+// Fast object detection for better response
+bool deteksiObjekCepat() {
+  jarak = bacaJarak();
+  return (jarak < 8 && jarak > 2);
 }
 
 #endif

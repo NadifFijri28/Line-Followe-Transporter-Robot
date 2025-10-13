@@ -2,67 +2,59 @@
 #ifndef GRIPPER_INO
 #define GRIPPER_INO
 
-#include <ESP32Servo.h>  // Gunakan ESP32Servo untuk ESP32
+#include <ESP32Servo.h>
+#include "config.ino"
 
-Servo gripperServo;
-Servo lifterServo;
-bool isGripping = false;
-bool isLifted = false;
+// Declare servo objects
+Servo servoJepitKiri;
+Servo servoJepitKanan;
+Servo servoAngkatKiri;
+Servo servoAngkatKanan;
 
-// DEKLARASI FUNGSI DITAMBAHKAN DI AWAL
-void openGripper();
-void closeGripper();
-void liftGripper();
-void lowerGripper();
-bool isObjectGripped();
-bool isGripperLifted();
+// Function declarations
+void gripperSiap();
+void gripperAmbil();
+void gripperLepas();
 
 void initGripper() {
-  // ESP32Servo allows more flexible pin assignment and better ESP32 support
-  gripperServo.attach(gripperServoPin);
-  lifterServo.attach(lifterServoPin);
-  
-  // Posisi awal
-  openGripper();
-  lowerGripper();
-  
-  Serial.println("✅ Gripper System Initialized with ESP32Servo");
+  servoJepitKiri.attach(SERVO_JEPIT_KIRI);
+  servoJepitKanan.attach(SERVO_JEPIT_KANAN);
+  servoAngkatKiri.attach(SERVO_ANGKAT_KIRI);
+  servoAngkatKanan.attach(SERVO_ANGKAT_KANAN);
+
+  gripperSiap();
 }
 
-void openGripper() {
-  gripperServo.write(GRIPPER_OPEN);     // Buka gripper
+void gripperSiap() {
+  servoJepitKiri.write(90);
+  servoJepitKanan.write(90);
+  servoAngkatKiri.write(0);
+  servoAngkatKanan.write(180);
   delay(500);
-  isGripping = false;
-  Serial.println("🔄 Gripper Opened");
 }
 
-void closeGripper() {
-  gripperServo.write(GRIPPER_CLOSED);    // Tutup gripper
+void gripperAmbil() {
+  // Jepit objek
+  servoJepitKiri.write(60);
+  servoJepitKanan.write(120);
   delay(500);
-  isGripping = true;
-  Serial.println("🎯 Gripper Closed - Object Gripped");
+
+  // Angkat
+  servoAngkatKiri.write(60);
+  servoAngkatKanan.write(120);
+  delay(500);
 }
 
-void liftGripper() {
-  lifterServo.write(LIFTER_UP);     // Angkat gripper
-  delay(1000);
-  isLifted = true;
-  Serial.println("⬆️ Gripper Lifted");
+void gripperLepas() {
+  // Turunkan
+  servoAngkatKiri.write(0);
+  servoAngkatKanan.write(180);
+  delay(500);
+
+  // Lepas
+  servoJepitKiri.write(90);
+  servoJepitKanan.write(90);
+  delay(500);
 }
 
-void lowerGripper() {
-  lifterServo.write(LIFTER_DOWN);      // Turunkan gripper
-  delay(1000);
-  isLifted = false;
-  Serial.println("⬇️ Gripper Lowered");
-}
-
-bool isObjectGripped() {
-  return isGripping;
-}
-
-bool isGripperLifted() {
-  return isLifted;
-}
-
-#endif
+#endif 
